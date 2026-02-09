@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#4CAF50">
+  <meta name="description" content="Chore tracking app for Sol and Dek">
+  <title>Chore List - Sol &amp; Dek</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@2/css/pico.min.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- ============================================ -->
+  <!-- 1. PROFILE SELECTION SCREEN                  -->
+  <!-- ============================================ -->
+  <section id="profile-screen" class="screen">
+    <div class="app-container">
+      <h1>Chore List</h1>
+      <p class="subtitle">Pick your profile</p>
+
+      <div class="profile-cards">
+        <article class="profile-card sol" onclick="ChoreUI.selectProfile('sol')" role="button" tabindex="0" aria-label="Select Sol's profile">
+          <span class="emoji" aria-hidden="true">&#x1F981;</span>
+          <span class="name">Sol</span>
+        </article>
+        <article class="profile-card dek" onclick="ChoreUI.selectProfile('dek')" role="button" tabindex="0" aria-label="Select Dek's profile">
+          <span class="emoji" aria-hidden="true">&#x1F409;</span>
+          <span class="name">Dek</span>
+        </article>
+      </div>
+
+      <a class="parent-link" onclick="ChoreUI.showParentMode()" role="button" tabindex="0">Parent Mode &#x1F512;</a>
+    </div>
+  </section>
+
+  <!-- ============================================ -->
+  <!-- 2. CHORE LIST SCREEN                         -->
+  <!-- ============================================ -->
+  <section id="chore-screen" class="screen" style="display:none">
+    <div class="app-container">
+      <header class="screen-header">
+        <button class="back-btn" onclick="ChoreUI.showScreen('profile-screen')" aria-label="Go back">&#8592;</button>
+        <span class="header-title" id="chore-screen-title"><!-- JS: Kid name + emoji --></span>
+        <span class="earnings-badge" id="chore-earnings">$0.00 this week</span>
+      </header>
+
+      <main>
+        <div id="chore-list">
+          <!-- Populated by JS -->
+        </div>
+      </main>
+    </div>
+
+    <nav class="bottom-action-bar" aria-label="Chore actions">
+      <div class="app-container">
+        <button onclick="ChoreUI.showInvoices()" aria-label="View my invoices">View My Invoices</button>
+        <button class="primary" onclick="ChoreInvoice.createInvoice()" aria-label="Create a new invoice">Create Invoice &#x1F4C4;</button>
+      </div>
+    </nav>
+  </section>
+
+  <!-- ============================================ -->
+  <!-- 3. INVOICE SCREEN                            -->
+  <!-- ============================================ -->
+  <section id="invoice-screen" class="screen" style="display:none">
+    <div class="app-container">
+      <header class="screen-header">
+        <button class="back-btn" onclick="ChoreUI.showScreen('chore-screen')" aria-label="Go back">&#8592;</button>
+        <span class="header-title">My Invoices</span>
+      </header>
+
+      <main>
+        <div id="invoice-list">
+          <!-- Populated by JS -->
+        </div>
+
+        <div id="invoice-detail" style="display:none">
+          <!-- Shown when viewing a specific invoice -->
+        </div>
+      </main>
+    </div>
+  </section>
+
+  <!-- ============================================ -->
+  <!-- 4. INVOICE PREVIEW (Print / PDF generation)  -->
+  <!-- ============================================ -->
+  <section id="invoice-preview" class="screen" style="display:none">
+    <div class="app-container">
+      <article id="invoice-preview-content">
+        <header class="invoice-header">
+          <div>
+            <h2>CHORE INVOICE</h2>
+          </div>
+          <div class="invoice-number-display" id="invoice-preview-number">
+            <!-- JS: Invoice # -->
+          </div>
+        </header>
+
+        <div class="invoice-parties">
+          <div class="party">
+            <label>From</label>
+            <div class="party-name" id="invoice-preview-from"><!-- JS: Kid name --></div>
+          </div>
+          <div class="party">
+            <label>To</label>
+            <div class="party-name">The Management (Dad)</div>
+          </div>
+        </div>
+
+        <div class="invoice-date-info">
+          <span id="invoice-preview-date"><!-- JS: Date --></span>
+          <span id="invoice-preview-id"><!-- JS: Invoice number --></span>
+        </div>
+
+        <table class="invoice-table">
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Chore</th>
+              <th>Amount</th>
+            </tr>
+          </thead>
+          <tbody id="invoice-preview-items">
+            <!-- JS: Invoice line items -->
+          </tbody>
+        </table>
+
+        <div class="invoice-total-row">
+          <span class="total-label">Total</span>
+          <span class="total-amount" id="invoice-preview-total"><!-- JS: $0.00 --></span>
+        </div>
+
+        <div class="invoice-status" id="invoice-preview-status">
+          <!-- JS: Status badge -->
+        </div>
+
+        <footer class="invoice-footer">
+          Payment Method: Bank of Dad &#x1F3E6;
+        </footer>
+      </article>
+
+      <div class="invoice-actions no-print">
+        <button onclick="ChoreInvoice.printInvoice()" aria-label="Print invoice">&#x1F5A8; Print</button>
+        <button class="primary" onclick="ChoreInvoice.downloadPDF()" aria-label="Download invoice as PDF">&#x1F4E5; Download PDF</button>
+        <button onclick="ChoreInvoice.shareInvoice()" aria-label="Share invoice">&#x1F4E4; Share</button>
+        <button onclick="ChoreInvoice.closePreview()" aria-label="Close invoice preview">&#x2716; Close</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================ -->
+  <!-- 5. PARENT MODE SCREEN                        -->
+  <!-- ============================================ -->
+  <section id="parent-screen" class="screen" style="display:none">
+    <div class="app-container">
+      <header class="screen-header">
+        <button class="back-btn" onclick="ChoreUI.showScreen('profile-screen')" aria-label="Go back">&#8592;</button>
+        <span class="header-title">Parent Mode &#x1F468;&#x200D;&#x1F467;&#x200D;&#x1F466;</span>
+      </header>
+
+      <nav class="parent-tabs" aria-label="Parent mode tabs">
+        <button class="active" onclick="ChoreUI.switchParentTab('pending', this)" aria-label="Pending approval tab">Pending Approval</button>
+        <button onclick="ChoreUI.switchParentTab('activity', this)" aria-label="All activity tab">All Activity</button>
+        <button onclick="ChoreUI.switchParentTab('settings', this)" aria-label="Settings tab">Settings</button>
+      </nav>
+
+      <main>
+        <!-- Pending Approval Tab -->
+        <div id="pending-section" class="parent-tab-content active">
+          <div id="pending-list">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+
+        <!-- Activity Tab -->
+        <div id="activity-section" class="parent-tab-content">
+          <div id="activity-list">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+
+        <!-- Settings Tab -->
+        <div id="settings-section" class="parent-tab-content">
+          <div class="settings-group">
+            <h3>Edit Chore List</h3>
+
+            <div class="add-chore-form">
+              <div class="form-field" style="flex:1;">
+                <label for="new-chore-name">Chore Name</label>
+                <input type="text" id="new-chore-name" name="choreName" placeholder="e.g. Wash dishes" autocomplete="off">
+              </div>
+              <div class="form-field">
+                <label for="new-chore-value">Value ($)</label>
+                <input type="number" id="new-chore-value" name="choreValue" placeholder="1.00" min="0" step="0.25" autocomplete="off">
+              </div>
+              <button onclick="ChoreUI.addChore()" aria-label="Add new chore">Add</button>
+            </div>
+
+            <div id="chore-settings-list" class="chore-settings-list">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </section>
+
+  <!-- ============================================ -->
+  <!-- 6. TOAST NOTIFICATION                        -->
+  <!-- ============================================ -->
+  <div id="toast" role="alert" aria-live="polite"></div>
+
+  <!-- ============================================ -->
+  <!-- SCRIPTS                                      -->
+  <!-- ============================================ -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+  <script src="data.js"></script>
+  <script src="ui.js"></script>
+  <script src="invoice.js"></script>
+
+  <script>
+    // Service Worker Registration
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('sw.js').catch(err => console.log('SW registration failed:', err));
+    }
+    // Initialize app when DOM is ready
+    document.addEventListener('DOMContentLoaded', () => {
+      if (typeof ChoreUI !== 'undefined') ChoreUI.init();
+    });
+  </script>
+
+</body>
+</html>
